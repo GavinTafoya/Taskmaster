@@ -38,11 +38,11 @@ public class TicketControllerTest {
                 .andExpect(model().attributeHasFieldErrors("ticketDto", "title", "description", "ticketTypeId", "teamId", "assigneeId", "dueDate"));
     }
 
-    @Test
+        @Test
     @WithMockUser
     public void testCreateTicket_Success() throws Exception {
         // Test 2: Post with valid data and verify successful save and redirect
-        when(statusRepository.findById(1L)).thenReturn(Optional.of(new Status()));
+        when(statusRepository.findById(0L)).thenReturn(Optional.of(new Status()));
 
         mockMvc.perform(post("/tickets/new").with(csrf())
                 .param("title", "Valid Title")

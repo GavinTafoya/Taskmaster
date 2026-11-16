@@ -1,0 +1,44 @@
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+main {
+    flex: 1;
+}
+
+.container {
+    max-width: 85vw;
+    margin: 0 auto;
+}
+
+.kanban-column {
+    max-height: 40vh;
+    overflow-y: auto;
+    padding-right: 5px;
+}
+
+.kanban-column::-webkit-scrollbar {
+    width: 6px;
+}
+
+.kanban-column::-webkit-scrollbar-thumb {
+    background-color: #fff;
+    border-radius: 4px;
+}
+
+.list-column {
+    max-height: 50vh;
+    overflow-y: auto;
+    padding-right: 5px;
+}
+
+.list-column::-webkit-scrollbar {
+    width: 6px;
+}
+
+.list-column::-webkit-scrollbar-thumb {
+    background-color: #fff;
+    border-radius: 4px;
+}

@@ -68,8 +68,8 @@ public class TicketController {
             ticket.setReviewer(userRepository.findById(ticketDto.getReviewerId()).orElse(null));
         }
 
-        // Set default status to Backlog (assuming ID 1)
-        Status backlogStatus = statusRepository.findById((long) 1).orElseThrow(() -> new RuntimeException("Backlog status not found"));
+                // Set default status to Backlog (ID 0)
+        Status backlogStatus = statusRepository.findById((long) 0).orElseThrow(() -> new RuntimeException("Backlog status not found"));
         ticket.setStatus(backlogStatus);
 
         ticketRepository.save(ticket);

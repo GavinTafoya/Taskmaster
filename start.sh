@@ -34,19 +34,18 @@ chmod +x ./mvnw
 #db check
 pg_isready -q || echo "Warning: Local PostgreSQL not detected"
 
-# Open SSH Tunnel to EC2 Database
-echo "Opening SSH tunnel to EC2 database..."
-# Use StrictHostKeyChecking=no to prevent it from hanging on yes/no prompts
-ssh -f -N -o StrictHostKeyChecking=no -i ./seckey.pem -L 5433:localhost:5432 ubuntu@32.185.224.45
+SPRING_PROFILES="default" # Default profile
 
-# Find the PID so we can kill it later
-TUNNEL_PID=$(pgrep -f "ssh -f -N -o StrictHostKeyChecking=no -i ./seckey.pem -L 5433:localhost:5432")
-
-# Setup a trap to kill the tunnel when the script exits
-trap "echo 'Closing SSH tunnel...'; kill $TUNNEL_PID 2>/dev/null" EXIT
-
-# Give the tunnel a brief moment to establish
-sleep 2
+if [ -f "./seckey.pem" ]; then #open SSH tunnel to EC2 database
+    echo "Opening SSH tunnel to EC2 database..."
+    ssh -N -o StrictHostKeyChecking=no -i ./seckey.pem -L 5433:localhost:5432 ubuntu@32.185.224.45 & TUNNEL_PID=$!
+    trap "echo 'Closing SSH tunnel...'; kill $TUNNEL_PID 2>/dev/null" EXIT
+    sleep 2
+else # no SSH key found, use H2 database
+    echo "Notice: ./seckey.pem not found. Skipping SSH tunnel."
+    echo "Using H2 in-memory database fallback."
+    SPRING_PROFILES="h2"
+fi
 
 #jar check
 JAR_FILE=$(ls target/*.jar 2>/dev/null | head -n 1)
@@ -59,4 +58,4 @@ echo "===================================================="
 echo ""
 
 # Start the application
-java -jar "$JAR_FILE"
+java -jar "$JAR_FILE" --spring.profiles.active="$SPRING_PROFILES"
