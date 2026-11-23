@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Ticket Details')}"></head>
+<body>
+    <div th:replace="~{fragments :: navbar}"></div>
+
+    <main class="container mt-5">
+        <div class="row">
+            <div class="col-md-8 offset-md-2">
+                <div class="card shadow-sm">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h2 class="mb-0" th:text="${ticket.title}">Title</h2>
+                        <span class="badge bg-secondary" th:text="${ticket.ticketType?.name}">Type</span>
+                    </div>
+                    <div class="card-body">
+                        <p class="lead" th:text="${ticket.description}">Description</p>
+                        <hr>
+                        <div class="row mb-4">
+                            <div class="col-md-4">
+                                <strong>Team:</strong> <span th:text="${ticket.team?.name}">Team</span><br>
+                                <strong>Assignee:</strong> <span th:text="${ticket.assignee?.username}">User</span><br>
+                                <strong>Due Date:</strong> <span th:if="${ticket.dueDate != null}" th:text="${#temporals.format(ticket.dueDate, 'yyyy-MM-dd')}">Date</span>
+                            </div>
+                        </div>
+
+                        <!-- Update Status Form -->
+                        <form th:action="@{/tickets/{id}/update(id=${ticket.id})}" method="post" class="d-flex align-items-center gap-2 mb-3">
+                            <label class="fw-bold">Status:</label>
+                            <select name="statusId" class="form-select w-auto">
+                                <option th:each="status : ${statuses}" 
+                                        th:value="${status.id}" 
+                                        th:text="${status.name}" 
+                                        th:selected="${ticket.status?.id == status.id}"></option>
+                            </select>
+                            <button type="submit" class="btn btn-primary">Update</button>
+                        </form>
+                        
+                        <!-- Delete Button (Only visible if isAdmin == true) -->
+                        <form th:if="${isAdmin}" th:action="@{/tickets/{id}/delete(id=${ticket.id})}" method="post">
+                            <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to delete this ticket?');">Delete Ticket</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

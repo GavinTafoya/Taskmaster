@@ -28,6 +28,7 @@ public class TicketControllerTest {
     @MockBean private StatusRepository statusRepository;
     @MockBean private TeamRepository teamRepository;
     @MockBean private UserRepository userRepository;
+    @MockBean private TeamUserRepository teamUserRepository;
 
     @Test
     @WithMockUser

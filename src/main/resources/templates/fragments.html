@@ -15,16 +15,21 @@
             <div class="container">
                 <a class="navbar-brand" href="/">Taskmaster</a>
                 <div class="collapse navbar-collapse" id="navbarNav">
-                    <ul class="navbar-nav ms-auto">
-                        <li class="nav-item" sec:authorize="!isAuthenticated()">
+                    <ul class="navbar-nav ms-auto" sec:authorize="!isAuthenticated()">
+                        <li class="nav-item">
                             <a class="nav-link" href="/login">Login</a>
                         </li>
-
+                    </ul>
+                    <ul class="navbar-nav ms-auto" sec:authorize="isAuthenticated()">
                         <li class="nav-item" sec:authorize="isAuthenticated()">
+                            <a class="nav-link" href="/teams/manage">Teams</a>
+                        </li>
+
+                        <li class="nav-item" >
                             <a class="nav-link" href="/profile" sec:authentication="name">username</a>
                         </li>
 
-                        <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <li class="nav-item">
                             <!-- We use a form to send a POST request for secure logout -->
                             <form th:action="@{/logout}" method="post" class="d-inline">
                                 <button class="nav-link btn btn-link" type="submit">Logout</button>
