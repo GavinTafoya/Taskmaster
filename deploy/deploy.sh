@@ -25,9 +25,13 @@ scp -i "$KEY" -o StrictHostKeyChecking=no -o ServerAliveInterval=15 -o ServerAli
 
 echo "3. Restarting service..."
 ssh -i "$KEY" -o StrictHostKeyChecking=no -o ServerAliveInterval=15 -o ServerAliveCountMax=3 ubuntu@$HOST << 'EOF'
+    echo "Updating Nginx config..."
+    sudo cp /opt/taskmaster/deploy/nginx-taskmaster.conf /etc/nginx/sites-available/taskmaster
+    sudo nginx -t && sudo systemctl reload nginx
     echo "Updating systemd file..."
     sudo cp /opt/taskmaster/deploy/taskmaster.service /etc/systemd/system/ || true
     sudo systemctl daemon-reload
+    sudo systemctl enable taskmaster
     echo "Restarting taskmaster service..."
     sudo systemctl restart taskmaster
 EOF

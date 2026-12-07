@@ -19,8 +19,10 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/register", "/login", "/css/**", "/js/**").permitAll()
-                .anyRequest().authenticated()
+                .requestMatchers("/register", "/login", "/forgot-password", "/reset-password", "/css/**", "/js/**")
+                .permitAll()
+                .anyRequest()
+                .authenticated()
             )
             .formLogin(form -> form
                 .loginPage("/login")

@@ -1,5 +1,6 @@
 *.pem
 .env
+GEMINI.md
 
 HELP.md
 target/
