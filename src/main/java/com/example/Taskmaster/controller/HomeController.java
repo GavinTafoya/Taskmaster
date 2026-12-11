@@ -2,6 +2,8 @@ package com.example.Taskmaster.controller;
     
 import org.springframework.ui.Model;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -44,17 +46,32 @@ public class HomeController {
     @GetMapping("/")
     public String landingPage(Model model, @ModelAttribute("filterDto") TicketFilterDto filterDto, @PageableDefault(size = 500) Pageable pageable, Principal principal) {
         
-        Page<Ticket> ticketPage = ticketService.getFilteredTickets(filterDto, pageable);
-        User user = userRepository.findByUsername(principal.getName()).orElseThrow();
-        List<TeamUser> userTeams = teamUserRepository.findByUser(user);
+        String username = null;
 
-        model.addAttribute("userTeams", userTeams);
+        if (principal != null) {
+            username = principal.getName();
+        } else {
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            if (authentication != null && authentication.isAuthenticated() && !authentication.getPrincipal().equals("anonymousUser")) {
+                username = authentication.getName();
+            }
+        }
+
+        if(username == null){
+            return "redirect:/login";
+        }
+
+        User user = userRepository.findByUsername(username).orElseThrow(() -> new RuntimeException("User not found"));
+ 
+        model.addAttribute("userTeams", teamUserRepository.findByUser(user));
         model.addAttribute("teams", teamRepository.findAll());
         model.addAttribute("statuses", statusRepository.findAll());
         model.addAttribute("users", userRepository.findAll());
+
+        Page<Ticket> ticketPage = ticketService.getFilteredTickets(filterDto, pageable);
         model.addAttribute("ticketPage", ticketPage);
         model.addAttribute("filterDto", filterDto);
-        
+
         return "index";
     }
 }
